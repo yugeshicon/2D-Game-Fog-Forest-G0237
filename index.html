@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="G0237: Fog Forest — An atmospheric 2D horror-navigation game. Navigate using ancient landmarks while visibility constantly shifts." />
+  <title>Fog Forest — G0237</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1316'/%3E%3Cpath d='M22 18h20l-3 26H25L22 18z' fill='%2313241e' stroke='%23f5b963' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f5b963'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/design-system.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ambient atmospheric backdrop -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-mist ambient-mist--1"></div>
+      <div class="ambient-mist ambient-mist--2"></div>
+      <div class="ambient-vignette"></div>
+    </div>
+
+    <!-- Accessible live announcements -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ==================== SCREEN: MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen screen--active" aria-labelledby="menu-title">
+      <div class="screen-container menu-layout">
+        <header class="menu-hero">
+          <div class="brand-badge">
+            <span class="brand-badge__code">G0237</span>
+            <span class="brand-badge__sep" aria-hidden="true">•</span>
+            <span class="brand-badge__genre">Atmospheric Survival Horror</span>
+          </div>
+          <div class="lantern-crest" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+              <circle cx="32" cy="34" r="24" fill="url(#lanternGlow)" opacity="0.55" />
+              <path d="M26 12h12l2 6H24l2-6z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M22 18h20l-3 26H25L22 18z" fill="rgba(16, 26, 24, 0.85)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M32 24c3 4 4.5 6.8 4.5 9.5a4.5 4.5 0 1 1-9 0c0-2.7 1.5-5.5 4.5-9.5z" fill="#f5b963" />
+              <path d="M24 44h16l2 5H22l2-5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M28 12c0-3 1.8-5 4-5s4 2 4 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <defs>
+                <radialGradient id="lanternGlow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#f5b963" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#f5b963" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 id="menu-title" class="game-title">Fog Forest</h1>
+          <p class="game-subtitle">
+            Rapidly navigate ancient woodland trails using landmarks while visibility constantly shifts beneath a living shroud.
+          </p>
+        </header>
+
+        <div class="menu-progress-strip card-surface" aria-label="Campaign progress">
+          <div class="stat-pill">
+            <span class="stat-pill__label">Stages Cleared</span>
+            <span id="menu-stat-cleared" class="stat-pill__value">0 / 3</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-pill__label">Stars Earned</span>
+            <span id="menu-stat-stars" class="stat-pill__value">0 / 9</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-pill__label">Best Campaign Score</span>
+            <span id="menu-stat-score" class="stat-pill__value">0</span>
+          </div>
+        </div>
+
+        <nav class="menu-actions" aria-label="Main menu navigation">
+          <button id="btn-menu-play" type="button" class="btn btn--primary btn--lg btn--full">
+            <span class="btn__icon" aria-hidden="true">▶</span>
+            <span id="btn-menu-play-label">Enter the Forest</span>
+          </button>
+          <div class="menu-actions__row">
+            <button id="btn-menu-levels" type="button" class="btn btn--secondary btn--full">
+              <span class="btn__icon" aria-hidden="true">◈</span>
+              <span>Select Stage</span>
+            </button>
+            <button id="btn-menu-intro" type="button" class="btn btn--secondary btn--full">
+              <span class="btn__icon" aria-hidden="true">☰</span>
+              <span>Field Briefing</span>
+            </button>
+          </div>
+          <div class="menu-actions__row">
+            <button id="btn-menu-help" type="button" class="btn btn--ghost btn--full">
+              <span class="btn__icon" aria-hidden="true">?</span>
+              <span>How to Play</span>
+            </button>
+            <button id="btn-menu-audio" type="button" class="btn btn--ghost btn--full" aria-pressed="false">
+              <span id="menu-audio-icon" class="btn__icon" aria-hidden="true">🔊</span>
+              <span id="menu-audio-label">Audio: On</span>
+            </button>
+          </div>
+        </nav>
+
+        <footer class="menu-footer">
+          <button id="btn-menu-reset" type="button" class="btn-link">Reset Saved Progress</button>
+          <span class="menu-footer__hint">WASD / Arrows to Move • Space for Lantern Flare • P / Esc to Pause</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: GAME INTRODUCTION / BRIEFING ==================== -->
+    <section id="screen-intro" class="screen" aria-labelledby="intro-title" hidden>
+      <div class="screen-container panel-layout">
+        <header class="screen-header">
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="menu">← Back to Menu</button>
+          <span class="screen-header__tag">Expedition Briefing</span>
+        </header>
+
+        <article class="card-surface intro-card">
+          <h2 id="intro-title" class="section-title">Survive the Breathing Shroud</h2>
+          <p class="lead-text">
+            Every dusk, an unnatural tide of fog swallows the old forest trails. Paths vanish in seconds, leaving only weathered stone landmarks and the fading warmth of your storm lantern.
+          </p>
+
+          <div class="briefing-grid">
+            <div class="briefing-item">
+              <div class="briefing-item__badge">01</div>
+              <h3>Read the Clearings</h3>
+              <p>Visibility rises and falls in waves. During brief clearings, scan the treeline to spot distant stone cairns, bell posts, and shrines before the shroud returns.</p>
+            </div>
+            <div class="briefing-item">
+              <div class="briefing-item__badge">02</div>
+              <h3>Follow Landmark Echoes</h3>
+              <p>When dense fog blinds you, watch for faint concentric echo rings from unvisited landmarks and check your trail log. Touch each landmark to attune the Sanctuary exit.</p>
+            </div>
+            <div class="briefing-item">
+              <div class="briefing-item__badge">03</div>
+              <h3>Guard Your Lantern Oil</h3>
+              <p>Trigger a <strong>Lantern Flare</strong> (<kbd>Space</kbd>) to burn away the thickest mist for a short burst. Deeper stages enforce a strict oil cap and require activating <strong>Runic Switches</strong>.</p>
+            </div>
+          </div>
+
+          <div class="intro-footer">
+            <button id="btn-intro-start" type="button" class="btn btn--primary btn--lg">
+              <span>Begin Next Available Stage</span>
+              <span class="btn__icon" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn btn--secondary" data-nav="levels">Choose Stage</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: LEVEL SELECTION ==================== -->
+    <section id="screen-levels" class="screen" aria-labelledby="levels-title" hidden>
+      <div class="screen-container levels-layout">
+        <header class="screen-header">
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="menu">← Back to Menu</button>
+          <div class="screen-header__title-group">
+            <h2 id="levels-title" class="section-title">Select Stage</h2>
+            <p class="section-subtitle">Complete each stage to unlock deeper trails in the Fog Forest.</p>
+          </div>
+          <div class="progress-summary-pill">
+            <span id="levels-overall-progress">0 / 3 Cleared</span>
+          </div>
+        </header>
+
+        <div id="levels-grid" class="levels-grid" role="list">
+          <!-- Populated dynamically by js/ui.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: INSTRUCTIONS / HELP ==================== -->
+    <section id="screen-help" class="screen" aria-labelledby="help-title" hidden>
+      <div class="screen-container panel-layout">
+        <header class="screen-header">
+          <button id="btn-help-back" type="button" class="btn btn--ghost btn--sm">← Back</button>
+          <span class="screen-header__tag">Field Guide</span>
+        </header>
+
+        <article class="card-surface help-card">
+          <h2 id="help-title" class="section-title">How to Navigate Fog Forest</h2>
+
+          <div class="help-sections">
+            <section class="help-block">
+              <h3>Core Mechanics</h3>
+              <ul class="guide-list">
+                <li>
+                  <span class="guide-dot guide-dot--amber"></span>
+                  <div>
+                    <strong>Shifting Visibility Cycle:</strong> Watch the top <em>Visibility</em> gauge. The forest cycles between <em>Parting Mist</em> (wide sight), <em>Drifting Haze</em>, <em>Dense Shroud</em>, and <em>Whiteout Squalls</em>.
+                  </div>
+                </li>
+                <li>
+                  <span class="guide-dot guide-dot--teal"></span>
+                  <div>
+                    <strong>Landmarks &amp; Echo Pings:</strong> Unvisited landmarks emit subtle echo ripples and directional compass glints. Reach every required landmark to attune the <strong>Sanctuary Gate</strong>.
+                  </div>
+                </li>
+                <li>
+                  <span class="guide-dot guide-dot--gold"></span>
+                  <div>
+                    <strong>Lantern Flare &amp; Resource Cap:</strong> Press <kbd>Space</kbd> or <kbd>E</kbd> (or tap Flare) to expand your lantern radius for 2.5s and reveal hidden trails, switches, and dangers. Level 2 &amp; 3 enforce strict oil caps!
+                  </div>
+                </li>
+                <li>
+                  <span class="guide-dot guide-dot--crimson"></span>
+                  <div>
+                    <strong>Switches &amp; Hazards:</strong> In Level 2 &amp; 3, activate all <strong>Runic Switches</strong> to lower Spirit Barriers. Avoid Bramble Patches, Mire Pools (slow movement), and patrolling Mist Wisps / Shadow Stalkers.
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="help-block">
+              <h3>Controls &amp; Shortcuts</h3>
+              <div class="controls-grid">
+                <div class="control-row">
+                  <span class="control-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+                  <span class="control-desc">Move Wanderer (Touch D-Pad on mobile)</span>
+                </div>
+                <div class="control-row">
+                  <span class="control-keys"><kbd>Space</kbd> or <kbd>E</kbd></span>
+                  <span class="control-desc">Ignite Lantern Flare (Costs 1 Oil)</span>
+                </div>
+                <div class="control-row">
+                  <span class="control-keys"><kbd>P</kbd> or <kbd>Esc</kbd></span>
+                  <span class="control-desc">Pause / Resume Expedition</span>
+                </div>
+                <div class="control-row">
+                  <span class="control-keys"><kbd>R</kbd></span>
+                  <span class="control-desc">Quick Restart Current Stage</span>
+                </div>
+                <div class="control-row">
+                  <span class="control-keys"><kbd>M</kbd></span>
+                  <span class="control-desc">Toggle Procedural Audio</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="help-footer">
+            <button id="btn-help-close" type="button" class="btn btn--primary">Got It</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: GAMEPLAY ==================== -->
+    <section id="screen-game" class="screen screen--game" aria-label="Gameplay screen" hidden>
+      <!-- Top HUD -->
+      <header class="hud-bar" aria-label="Game status">
+        <div class="hud-group hud-group--left">
+          <div class="hud-stage">
+            <span id="hud-level-badge" class="hud-badge">Stage 1</span>
+            <span id="hud-level-name" class="hud-stage__name">The Whispering Trail</span>
+          </div>
+          <div class="hud-vital-row">
+            <div class="hud-metric" aria-label="Sanity hearts">
+              <span class="hud-metric__label">Sanity</span>
+              <span id="hud-hearts" class="hud-hearts">♥♥♥</span>
+            </div>
+            <div class="hud-metric" aria-label="Remaining time">
+              <span class="hud-metric__label">Time</span>
+              <span id="hud-timer" class="hud-timer">01:30</span>
+            </div>
+            <div class="hud-metric" aria-label="Score">
+              <span class="hud-metric__label">Score</span>
+              <span id="hud-score" class="hud-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--center">
+          <div class="visibility-meter" aria-label="Current visibility">
+            <div class="visibility-meter__top">
+              <span class="hud-metric__label">Visibility</span>
+              <span id="hud-fog-phase" class="visibility-phase">Parting Mist</span>
+              <span id="hud-visibility-pct" class="visibility-pct">85%</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-visibility-fill" class="meter-fill meter-fill--visibility" style="width: 85%;"></div>
+            </div>
+          </div>
+
+          <div class="objectives-strip" aria-label="Stage objectives">
+            <div class="obj-chip" id="hud-obj-landmarks">
+              <span class="obj-chip__dot obj-chip__dot--landmark"></span>
+              <span>Landmarks: <strong id="hud-landmarks-count">0/3</strong></span>
+            </div>
+            <div class="obj-chip" id="hud-obj-switches" hidden>
+              <span class="obj-chip__dot obj-chip__dot--switch"></span>
+              <span>Switches: <strong id="hud-switches-count">0/2</strong></span>
+            </div>
+            <div class="obj-chip obj-chip--sanctuary" id="hud-obj-exit">
+              <span class="obj-chip__dot obj-chip__dot--exit"></span>
+              <span id="hud-exit-status">Sanctuary Sealed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--right">
+          <div class="oil-meter" aria-label="Lantern oil">
+            <div class="oil-meter__top">
+              <span class="hud-metric__label">Lantern Oil</span>
+              <span id="hud-oil-text" class="oil-text">4 / 4</span>
+            </div>
+            <div id="hud-oil-pips" class="oil-pips" aria-hidden="true"></div>
+          </div>
+
+          <div class="hud-controls">
+            <button id="btn-hud-flare" type="button" class="btn btn--amber btn--sm" title="Ignite Lantern Flare (Space)">
+              <span>Flare</span>
+              <kbd class="kbd-inline">Space</kbd>
+            </button>
+            <button id="btn-hud-audio" type="button" class="btn btn--icon" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+            <button id="btn-hud-help" type="button" class="btn btn--icon" title="How to Play" aria-label="How to Play">?</button>
+            <button id="btn-hud-restart" type="button" class="btn btn--icon" title="Restart Stage (R)" aria-label="Restart Stage">↻</button>
+            <button id="btn-hud-pause" type="button" class="btn btn--icon" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Canvas Stage -->
+      <main class="canvas-stage">
+        <div class="canvas-frame">
+          <canvas id="game-canvas" width="960" height="600" tabindex="0" aria-label="Fog Forest game world"></canvas>
+
+          <!-- Contextual Feedback / Tutorial Banner -->
+          <div id="hud-hint" class="hud-hint" role="status" aria-live="polite" hidden>
+            <span id="hud-hint-text"></span>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch Controls -->
+        <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+          <div class="dpad" role="group" aria-label="Directional pad">
+            <button type="button" class="dpad__btn dpad__btn--up" data-dir="up" aria-label="Move Up">▲</button>
+            <button type="button" class="dpad__btn dpad__btn--left" data-dir="left" aria-label="Move Left">◀</button>
+            <button type="button" class="dpad__btn dpad__btn--down" data-dir="down" aria-label="Move Down">▼</button>
+            <button type="button" class="dpad__btn dpad__btn--right" data-dir="right" aria-label="Move Right">▶</button>
+          </div>
+          <button id="btn-touch-flare" type="button" class="touch-flare-btn" aria-label="Ignite Lantern Flare">
+            <span class="touch-flare-btn__icon" aria-hidden="true">✦</span>
+            <span>FLARE</span>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== OVERLAY: PAUSE ==================== -->
+    <div id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="modal-card card-surface">
+        <span class="modal-eyebrow">Expedition Paused</span>
+        <h2 id="pause-title" class="modal-title">Catch Your Breath</h2>
+        <p id="pause-subtitle" class="modal-subtitle">The mist waits outside your lantern's glow.</p>
+        <div class="modal-actions">
+          <button id="btn-pause-resume" type="button" class="btn btn--primary btn--full">Resume Stage</button>
+          <button id="btn-pause-restart" type="button" class="btn btn--secondary btn--full">Restart Stage</button>
+          <button id="btn-pause-help" type="button" class="btn btn--ghost btn--full">Field Guide (How to Play)</button>
+          <button id="btn-pause-levels" type="button" class="btn btn--ghost btn--full">Stage Select</button>
+          <button id="btn-pause-menu" type="button" class="btn btn--ghost btn--full">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAY: LEVEL COMPLETE ==================== -->
+    <div id="overlay-complete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="complete-title" hidden>
+      <div class="modal-card card-surface modal-card--wide">
+        <span id="complete-eyebrow" class="modal-eyebrow modal-eyebrow--success">Sanctuary Reached</span>
+        <h2 id="complete-title" class="modal-title">Stage Complete</h2>
+        <div id="complete-stars" class="stars-display" aria-label="Star rating"></div>
+        <p id="complete-unlock-banner" class="unlock-banner" hidden></p>
+
+        <div class="stats-breakdown">
+          <div class="breakdown-row">
+            <span>Time Remaining</span>
+            <strong id="complete-time">00:00</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Landmarks Attuned</span>
+            <strong id="complete-landmarks">0 / 0</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Sanity Preserved</span>
+            <strong id="complete-health">3 / 3</strong>
+          </div>
+          <div class="breakdown-row breakdown-row--total">
+            <span>Stage Score</span>
+            <strong id="complete-score">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions modal-actions--row">
+          <button id="btn-complete-next" type="button" class="btn btn--primary">Next Stage →</button>
+          <button id="btn-complete-replay" type="button" class="btn btn--secondary">Replay</button>
+          <button id="btn-complete-levels" type="button" class="btn btn--ghost">Stages</button>
+          <button id="btn-complete-menu" type="button" class="btn btn--ghost">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAY: GAME OVER ==================== -->
+    <div id="overlay-gameover" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gameover-title" hidden>
+      <div class="modal-card card-surface">
+        <span class="modal-eyebrow modal-eyebrow--danger">Lost in the Shroud</span>
+        <h2 id="gameover-title" class="modal-title">Expedition Failed</h2>
+        <p id="gameover-reason" class="modal-subtitle">The fog claimed the trail before you reached sanctuary.</p>
+
+        <div class="stats-breakdown">
+          <div class="breakdown-row">
+            <span>Landmarks Found</span>
+            <strong id="gameover-landmarks">0 / 3</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Score Reached</span>
+            <strong id="gameover-score">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-gameover-retry" type="button" class="btn btn--primary btn--full">Retry Stage</button>
+          <button id="btn-gameover-levels" type="button" class="btn btn--secondary btn--full">Stage Select</button>
+          <button id="btn-gameover-menu" type="button" class="btn btn--ghost btn--full">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN: FINAL VICTORY ==================== -->
+    <section id="screen-victory" class="screen" aria-labelledby="victory-title" hidden>
+      <div class="screen-container panel-layout">
+        <article class="card-surface victory-card">
+          <span class="modal-eyebrow modal-eyebrow--success">All Three Stages Conquered</span>
+          <h2 id="victory-title" class="game-title game-title--victory">Out of the Fog Forest</h2>
+          <p class="lead-text">
+            You charted the Whispering Trail, unsealed the Sunken Weald, and endured the Hollow Heart's whiteout squalls. The ancient dawn breaks over the treeline.
+          </p>
+
+          <div class="victory-summary-grid">
+            <div class="stat-pill">
+              <span class="stat-pill__label">Campaign Score</span>
+              <span id="victory-total-score" class="stat-pill__value">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-pill__label">Total Stars</span>
+              <span id="victory-total-stars" class="stat-pill__value">0 / 9</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-pill__label">Mastery Rank</span>
+              <span id="victory-rank" class="stat-pill__value">Pathfinder</span>
+            </div>
+          </div>
+
+          <div id="victory-levels-list" class="victory-levels-list">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="victory-actions">
+            <button id="btn-victory-replay" type="button" class="btn btn--primary btn--lg">Replay from Stage 1</button>
+            <button id="btn-victory-levels" type="button" class="btn btn--secondary">Stage Select</button>
+            <button id="btn-victory-menu" type="button" class="btn btn--ghost">Main Menu</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== OVERLAY: CONFIRM RESET ==================== -->
+    <div id="overlay-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="modal-card card-surface">
+        <span class="modal-eyebrow modal-eyebrow--danger">Confirm Action</span>
+        <h2 id="confirm-title" class="modal-title">Reset All Progress?</h2>
+        <p class="modal-subtitle">This will lock Stages 2 and 3 and clear all saved best times, scores, and star ratings.</p>
+        <div class="modal-actions modal-actions--row">
+          <button id="btn-confirm-cancel" type="button" class="btn btn--secondary">Keep Progress</button>
+          <button id="btn-confirm-yes" type="button" class="btn btn--danger">Yes, Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular ES6+ Vanilla JS (dependency order, file:// & http:// safe) -->
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
